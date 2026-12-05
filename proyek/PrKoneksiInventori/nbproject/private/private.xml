@@ -3,19 +3,12 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_07/proyek/PrKoneksiInventori/src/model/Kategori.java</file>
-            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_07/proyek/PrKoneksiInventori/src/model/Barang.java</file>
-            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_07/proyek/PrKoneksiInventori/src/dao/KategoriDAO.java</file>
-            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_07/proyek/PrKoneksiInventori/src/dao/BarangDAO.java</file>
-            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_07/proyek/PrKoneksiInventori/src/tampilan/FormBarang.java</file>
-            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_07/proyek/PrKoneksiInventori/src/uji/UjiModelBarang.java</file>
-            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_07/proyek/PrKoneksiInventori/src/koneksi/KoneksiDB.java</file>
-            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_07/proyek/PrKoneksiInventori/src/koneksi/UjiKoneksi.java</file>
-            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_07/proyek/PrKoneksiInventori/config/database.properties</file>
-            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_07/proyek/PrKoneksiInventori/src/tampilan/FormLogin.java</file>
-            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_07/proyek/PrKoneksiInventori/src/akun/AkunDAO.java</file>
-            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_07/proyek/PrKoneksiInventori/src/akun/BuatAkun.java</file>
-            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_07/proyek/PrKoneksiInventori/src/akun/Sesi.java</file>
+            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_11/proyek/PrKoneksiInventori/src/model/Barang.java</file>
+            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_11/proyek/PrKoneksiInventori/src/uji/UjiModelBarang.java</file>
+            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_11/proyek/PrKoneksiInventori/src/tampilan/FormBarang.java</file>
+            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_11/proyek/PrKoneksiInventori/src/controller/BarangController.java</file>
+            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_11/proyek/PrKoneksiInventori/src/tampilan/FormLogin.java</file>
+            <file>file:/D:/Tugas/25110039_IlhamNawawi_pratikum_11/proyek/PrKoneksiInventori/src/akun/BuatAkun.java</file>
         </group>
     </open-files>
 </project-private>

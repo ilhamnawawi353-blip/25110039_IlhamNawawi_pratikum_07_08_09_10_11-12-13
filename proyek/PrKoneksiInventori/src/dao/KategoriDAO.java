@@ -1,31 +1,21 @@
 package dao;
 
-import koneksi.KoneksiDB;
 import model.Kategori;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Akses data tabel kategori.
+ * KONTRAK akses data tabel kategori (Praktikum 12).
+ *
+ * Interface hanya berisi daftar method yang boleh dipanggil.
+ * Isi method ditulis di class yang meng-implements interface ini (KategoriDAOImpl).
  */
-public final class KategoriDAO {
+public interface KategoriDAO {
 
-    private static final String SQL_SEMUA =
-            "SELECT id_kategori, nama_kategori FROM kategori ORDER BY nama_kategori";
-
-    public List<Kategori> semua() throws SQLException {
-        List<Kategori> hasil = new ArrayList<Kategori>();
-        try (Connection con = KoneksiDB.getConnection();
-                PreparedStatement ps = con.prepareStatement(SQL_SEMUA);
-                ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                hasil.add(new Kategori(rs.getInt("id_kategori"), rs.getString("nama_kategori")));
-            }
-        }
-        return hasil;
-    }
+    /**
+     * Mengambil semua kategori, berurut nama.
+     * Keluaran : list kategori; list kosong jika tabel kategori belum berisi data.
+     * Gagal    : SQLException (misalnya MySQL mati atau hak akun kurang).
+     */
+    List<Kategori> semua() throws SQLException;
 }

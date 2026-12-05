@@ -1,125 +1,54 @@
 package dao;
 
-import koneksi.KoneksiDB;
 import model.Barang;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Akses data tabel barang: cari (READ), tambah (CREATE), ubah (UPDATE), hapus (DELETE).
- * Semua nilai dari pengguna dikirim melalui parameter ? pada PreparedStatement.
+ * KONTRAK akses data tabel barang (Praktikum 12).
+ *
+ * Interface ini hanya berisi "janji": nama method, masukan, keluaran, dan kondisi gagal.
+ * Isinya ditulis oleh class yang meng-implements interface ini:
+ * - BarangDAOImpl   : memakai MySQL melalui JDBC (dipakai aplikasi)
+ * - BarangDAOMemori : menyimpan data di memori (dipakai uji kontrak tanpa database)
+ *
+ * Aturan yang berlaku untuk SEMUA method:
+ * 1. Kegagalan database dilaporkan dengan SQLException, tidak pernah disembunyikan.
+ * 2. "Tidak ditemukan" BUKAN kegagalan: dijawab dengan null, list kosong, atau angka 0.
  */
-public final class BarangDAO {
-
-    private static final String SQL_CARI =
-            "SELECT b.kode_barang, b.nama_barang, b.id_kategori, k.nama_kategori, "
-            + "b.jumlah_tersedia, b.keterangan "
-            + "FROM barang b LEFT JOIN kategori k ON b.id_kategori = k.id_kategori "
-            + "WHERE b.kode_barang LIKE ? ESCAPE '!' "
-            + "OR b.nama_barang LIKE ? ESCAPE '!' "
-            + "OR k.nama_kategori LIKE ? ESCAPE '!' "
-            + "ORDER BY b.kode_barang";
-
-    private static final String SQL_TAMBAH =
-            "INSERT INTO barang "
-            + "(kode_barang, nama_barang, id_kategori, jumlah_tersedia, keterangan) "
-            + "VALUES (?, ?, ?, ?, ?)";
-
-    private static final String SQL_UBAH =
-            "UPDATE barang SET nama_barang = ?, id_kategori = ?, "
-            + "jumlah_tersedia = ?, keterangan = ? "
-            + "WHERE kode_barang = ?";
-
-    private static final String SQL_ADA =
-            "SELECT 1 FROM barang WHERE kode_barang = ?";
-
-    private static final String SQL_HAPUS =
-            "DELETE FROM barang WHERE kode_barang = ?";
+public interface BarangDAO {
 
     /**
      * Mencari barang berdasarkan kode, nama, atau nama kategori.
-     * Kata kunci kosong berarti menampilkan semua barang.
+     * Masukan  : kata kunci; teks kosong berarti semua barang.
+     * Keluaran : list berurut kode barang; list kosong jika tidak ada yang cocok (bukan null).
      */
-    public List<Barang> cari(String kataKunci) throws SQLException {
-        String pola = "%" + amankanLike(kataKunci == null ? "" : kataKunci.trim()) + "%";
-        List<Barang> hasil = new ArrayList<Barang>();
-        try (Connection con = KoneksiDB.getConnection();
-                PreparedStatement ps = con.prepareStatement(SQL_CARI)) {
-            ps.setString(1, pola);
-            ps.setString(2, pola);
-            ps.setString(3, pola);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    hasil.add(new Barang(
-                            rs.getString("kode_barang"),
-                            rs.getString("nama_barang"),
-                            rs.getInt("id_kategori"),
-                            rs.getString("nama_kategori"),
-                            rs.getInt("jumlah_tersedia"),
-                            rs.getString("keterangan")));
-                }
-            }
-        }
-        return hasil;
-    }
-
-    /** Menambah satu barang. Mengembalikan jumlah baris yang tersimpan (normalnya 1). */
-    public int tambah(Barang b) throws SQLException {
-        try (Connection con = KoneksiDB.getConnection();
-                PreparedStatement ps = con.prepareStatement(SQL_TAMBAH)) {
-            ps.setString(1, b.getKode());
-            ps.setString(2, b.getNama());
-            ps.setInt(3, b.getIdKategori());
-            ps.setInt(4, b.getJumlahTersedia());
-            ps.setString(5, b.getKeterangan());
-            return ps.executeUpdate();
-        }
-    }
+    List<Barang> cari(String kataKunci) throws SQLException;
 
     /**
-     * Mengubah nama, kategori, jumlah, dan keterangan barang dengan kode tertentu.
-     * Mengembalikan 1 jika barang ditemukan, 0 jika barang sudah tidak ada.
+     * Mengambil satu barang berdasarkan kode.
+     * Keluaran : objek Barang, atau null jika kode tidak ada di database.
      */
-    public int ubah(Barang b) throws SQLException {
-        try (Connection con = KoneksiDB.getConnection()) {
-            int baris;
-            try (PreparedStatement ps = con.prepareStatement(SQL_UBAH)) {
-                ps.setString(1, b.getNama());
-                ps.setInt(2, b.getIdKategori());
-                ps.setInt(3, b.getJumlahTersedia());
-                ps.setString(4, b.getKeterangan());
-                ps.setString(5, b.getKode());
-                baris = ps.executeUpdate();
-            }
-            if (baris > 0) {
-                return 1;
-            }
-            // Sebagian pengaturan driver menghitung 0 jika nilai tidak berubah.
-            // Karena itu keberadaan barang diperiksa sekali lagi.
-            try (PreparedStatement ps = con.prepareStatement(SQL_ADA)) {
-                ps.setString(1, b.getKode());
-                try (ResultSet rs = ps.executeQuery()) {
-                    return rs.next() ? 1 : 0;
-                }
-            }
-        }
-    }
+    Barang cariByKode(String kode) throws SQLException;
 
-    /** Menghapus barang. Mengembalikan 1 jika terhapus, 0 jika barang sudah tidak ada. */
-    public int hapus(String kode) throws SQLException {
-        try (Connection con = KoneksiDB.getConnection();
-                PreparedStatement ps = con.prepareStatement(SQL_HAPUS)) {
-            ps.setString(1, kode);
-            return ps.executeUpdate();
-        }
-    }
+    /**
+     * Menambah satu barang.
+     * Keluaran : 1 jika tersimpan.
+     * Gagal    : SQLException kode 1062 (kode sudah dipakai), 1452 (kategori tidak ada),
+     *            4025 atau 3819 (melanggar CHECK, misalnya jumlah negatif).
+     */
+    int tambah(Barang b) throws SQLException;
 
-    /** Membuat karakter % dan _ dibaca sebagai huruf biasa, bukan pola LIKE. */
-    static String amankanLike(String teks) {
-        return teks.replace("!", "!!").replace("%", "!%").replace("_", "!_");
-    }
+    /**
+     * Mengubah nama, kategori, jumlah, dan keterangan barang dengan kode b.getKode().
+     * Keluaran : 1 jika barang ada (walaupun nilainya sama), 0 jika barang sudah tidak ada.
+     */
+    int ubah(Barang b) throws SQLException;
+
+    /**
+     * Menghapus barang berdasarkan kode.
+     * Keluaran : 1 jika terhapus, 0 jika barang sudah tidak ada.
+     * Gagal    : SQLException kode 1451 (barang pernah dipinjam).
+     */
+    int hapus(String kode) throws SQLException;
 }

@@ -107,7 +107,7 @@ public class FormBarang extends JFrame {
     private transient Runnable aksiTutup = TANPA_AKSI;
 
     public FormBarang() {
-        super("Inventori Laboratorium | P11 - MVC");
+        super("Inventori Laboratorium | P12 - DAO Pattern");
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override

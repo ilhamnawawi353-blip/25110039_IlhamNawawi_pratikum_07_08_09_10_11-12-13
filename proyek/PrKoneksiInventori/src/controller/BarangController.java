@@ -2,7 +2,9 @@ package controller;
 
 import akun.Sesi;
 import dao.BarangDAO;
+import dao.BarangDAOImpl;
 import dao.KategoriDAO;
+import dao.KategoriDAOImpl;
 import model.Barang;
 import model.Kategori;
 import tampilan.FormBarang;
@@ -15,11 +17,14 @@ import java.util.concurrent.ExecutionException;
 import javax.swing.SwingWorker;
 
 /**
- * CONTROLLER: pengatur alur Form Barang (Praktikum 11).
+ * CONTROLLER: pengatur alur Form Barang (Praktikum 11, diperbarui Praktikum 12).
  *
  * Alur setiap tindakan:
  * View (klik) -> Controller -> periksa hak akses -> Model (Barang.baru) -> DAO -> database
  *             <- Controller memilih pesan dan meminta View memperbarui tampilan.
+ *
+ * Praktikum 12: Controller hanya mengenal KONTRAK (interface BarangDAO dan KategoriDAO).
+ * Nama class implementasi (BarangDAOImpl, KategoriDAOImpl) hanya ditulis di method buka().
  *
  * Controller tidak menyusun komponen Swing dan tidak berisi teks SQL.
  */
@@ -78,11 +83,16 @@ public final class BarangController {
         aturTampilan();
     }
 
-    /** Merakit MVC setelah login berhasil: View + DAO + Controller, lalu menampilkan form. */
+    /**
+     * Merakit MVC setelah login berhasil: View + DAO + Controller, lalu menampilkan form.
+     * Inilah SATU-SATUNYA tempat Controller menyebut nama implementasi DAO.
+     */
     public static void buka(Sesi sesi) {
         FormBarang view = new FormBarang();
+        BarangDAO barangDao = new BarangDAOImpl();
+        KategoriDAO kategoriDao = new KategoriDAOImpl();
         BarangController controller =
-                new BarangController(view, sesi, new BarangDAO(), new KategoriDAO());
+                new BarangController(view, sesi, barangDao, kategoriDao);
         view.setVisible(true);
         controller.muatData("");
     }
@@ -106,6 +116,9 @@ public final class BarangController {
     // =====================================================================
 
     private void pilihBaris() {
+        if (sibuk) {
+            return;
+        }
         int baris = view.getBarisTerpilih();
         if (baris < 0 || baris >= daftarBarang.size()) {
             return;
@@ -113,8 +126,66 @@ public final class BarangController {
         Barang b = daftarBarang.get(baris);
         kodeTerpilih = b.getKode();
         view.isiForm(b);
-        view.setStatus("Barang " + b.getKode() + " dipilih.");
+        view.setStatus("Barang " + b.getKode() + " dipilih. Memeriksa data terbaru...");
         aturTampilan();
+        periksaDataTerbaru(b);
+    }
+
+    /**
+     * Praktikum 12: memakai method kontrak cariByKode() untuk memastikan form berisi
+     * data terbaru, karena klien lain dapat mengubah atau menghapus barang yang sama.
+     */
+    private void periksaDataTerbaru(final Barang dariTabel) {
+        final String kode = dariTabel.getKode();
+        aturSibuk(true);
+        new SwingWorker<Barang, Void>() {
+            @Override
+            protected Barang doInBackground() throws SQLException {
+                return barangDao.cariByKode(kode);
+            }
+
+            @Override
+            protected void done() {
+                boolean muatUlang = false;
+                try {
+                    Barang terbaru = get();
+                    if (terbaru == null) {
+                        muatUlang = true;
+                        view.tampilkanPeringatan("Data Berubah",
+                                "Barang " + kode + " tidak ditemukan di database.\n"
+                                + "Kemungkinan sudah dihapus oleh pengguna lain.\n"
+                                + "Daftar akan dimuat ulang.");
+                    } else if (isiSama(dariTabel, terbaru)) {
+                        view.setStatus("Barang " + kode + " dipilih. Data sesuai database.");
+                    } else {
+                        view.isiForm(terbaru);
+                        view.setStatus("Barang " + kode + " dipilih. Form diperbarui karena data"
+                                + " di database sudah berubah; klik Muat Ulang Data untuk tabel.");
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    view.setStatus("Pemeriksaan data terhenti.");
+                } catch (ExecutionException e) {
+                    view.setStatus("Barang " + kode + " dipilih, tetapi data terbaru gagal diperiksa.");
+                    view.tampilkanError("Informasi Database",
+                            jelaskanError("Pemeriksaan data terbaru gagal.", e.getCause()));
+                } finally {
+                    aturSibuk(false);
+                }
+                if (muatUlang) {
+                    bersihkan();
+                    muatData("Data tidak ditemukan. ");
+                }
+            }
+        }.execute();
+    }
+
+    /** true jika isi kedua objek Barang sama (kode tidak dibandingkan karena sudah sama). */
+    private static boolean isiSama(Barang a, Barang b) {
+        return a.getNama().equals(b.getNama())
+                && a.getIdKategori() == b.getIdKategori()
+                && a.getJumlahTersedia() == b.getJumlahTersedia()
+                && a.getKeterangan().equals(b.getKeterangan());
     }
 
     private void bersihkan() {
