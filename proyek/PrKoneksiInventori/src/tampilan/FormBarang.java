@@ -36,7 +36,7 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * VIEW: jendela data barang (Praktikum 11).
+ * VIEW: jendela data barang (Praktikum 11, diperbarui Praktikum 13).
  *
  * Tugas View hanya tiga:
  * 1. menyusun komponen,
@@ -54,6 +54,7 @@ public class FormBarang extends JFrame {
     // ---------- Komponen identitas pengguna ----------
     private final JLabel lblPengguna = new JLabel(" ");
     private final JLabel lblHak = new JLabel(" ");
+    private final JButton btnPeminjaman = new JButton("Catat Peminjaman");
 
     // ---------- Komponen pencarian ----------
     private final JTextField txtCari = new JTextField(22);
@@ -105,9 +106,10 @@ public class FormBarang extends JFrame {
     private transient Runnable aksiTampilkanSemua = TANPA_AKSI;
     private transient Runnable aksiPilihBaris = TANPA_AKSI;
     private transient Runnable aksiTutup = TANPA_AKSI;
+    private transient Runnable aksiPeminjaman = TANPA_AKSI;
 
     public FormBarang() {
-        super("Inventori Laboratorium | P12 - DAO Pattern");
+        super("Inventori Laboratorium | P13 - Transaksi Peminjaman");
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override
@@ -142,7 +144,13 @@ public class FormBarang extends JFrame {
         infoPengguna.add(lblHak, BorderLayout.SOUTH);
         JPanel header = new JPanel(new BorderLayout(0, 6));
         header.setOpaque(false);
-        header.add(judul, BorderLayout.NORTH);
+        btnPeminjaman.setFont(btnPeminjaman.getFont().deriveFont(Font.BOLD));
+        btnPeminjaman.setToolTipText("Buka jendela pencatatan peminjaman barang");
+        JPanel barisJudul = new JPanel(new BorderLayout(10, 0));
+        barisJudul.setOpaque(false);
+        barisJudul.add(judul, BorderLayout.CENTER);
+        barisJudul.add(btnPeminjaman, BorderLayout.EAST);
+        header.add(barisJudul, BorderLayout.NORTH);
         header.add(infoPengguna, BorderLayout.SOUTH);
         utama.add(header, BorderLayout.NORTH);
 
@@ -237,6 +245,7 @@ public class FormBarang extends JFrame {
         btnCari.addActionListener(e -> aksiCari.run());
         txtCari.addActionListener(e -> aksiCari.run());
         btnSemua.addActionListener(e -> aksiTampilkanSemua.run());
+        btnPeminjaman.addActionListener(e -> aksiPeminjaman.run());
         tabel.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 aksiPilihBaris.run();
@@ -311,6 +320,10 @@ public class FormBarang extends JFrame {
 
     public void onTutupJendela(Runnable aksi) {
         aksiTutup = Objects.requireNonNull(aksi);
+    }
+
+    public void onPeminjaman(Runnable aksi) {
+        aksiPeminjaman = Objects.requireNonNull(aksi);
     }
 
     // =====================================================================
@@ -389,6 +402,7 @@ public class FormBarang extends JFrame {
         txtCari.setEnabled(siap);
         btnCari.setEnabled(siap);
         btnSemua.setEnabled(siap);
+        btnPeminjaman.setEnabled(siap);
         tabel.setEnabled(siap);
 
         lblMode.setText(modeBaru
